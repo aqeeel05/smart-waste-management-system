@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Waste Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="navbar">
+    <h2>Smart Waste Dashboard</h2>
+    <a href="/logout">Logout</a>
+</div>
+
+<div class="container">
+    <h3>Bin Status Overview</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Bin ID</th>
+                <th>Waste Level</th>
+                <th>Status</th>
+                <th>Last Updated</th>
+            </tr>
+        </thead>
+        <tbody id="binData">
+        </tbody>
+    </table>
+
+</div>
+
+<script>
+function loadData() {
+    fetch("/data")
+        .then(res => res.json())
+        .then(data => {
+            let table = "";
+            data.forEach(bin => {
+                let color = "green";
+                if (bin.level >= 80) color = "red";
+                else if (bin.level >= 50) color = "orange";
+
+                table += `
+                <tr>
+                    <td>Bin ${bin.bin_id}</td>
+                    <td>${bin.level}%</td>
+                    <td style="color:${color}; font-weight:bold;">
+                        ${bin.status}
+                    </td>
+                    <td>${bin.time}</td>
+                </tr>`;
+            });
+
+            document.getElementById("binData").innerHTML = table;
+        });
+}
+
+loadData();
+setInterval(loadData, 5000); // auto refresh every 5 sec
+</script>
+
+</body>
+</html>
